@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Daily">
+<meta name="apple-mobile-web-app-title" content="Daily" id="metaTitle">
 <title>Daily</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--tx:#1f1f1d;--mu:#6b6a65;--ln:#e4e2dc;--ac:#534AB7;--acbg:#EEEDFE;--ok:#3B6D11;--er:#A32D2D}
@@ -13,41 +13,68 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px)}
 main{max-width:480px;margin:0 auto}
-h1{font-size:22px;font-weight:600;margin:0 0 16px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+h1{font-size:22px;font-weight:600;margin:0;flex:1}
 h2{font-size:17px;font-weight:600;margin:0 0 12px}
 .card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .m{background:var(--bg);border-radius:10px;padding:12px;font-size:13px;color:var(--mu)}
 .m b{display:block;font-size:24px;color:var(--tx);font-weight:600}
 label,.lbl{display:block;font-size:13px;color:var(--mu);margin:12px 0 6px}
-input,textarea,button{font:inherit;color:var(--tx)}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:4px}
+input,textarea,button,select{font:inherit;color:var(--tx)}
+input,textarea,select{width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin-top:4px}
 input[type=range]{padding:0;border:none;background:none}
 button{background:transparent;border:1px solid var(--ln);border-radius:10px;padding:10px 14px;cursor:pointer}
-button.on{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
+button.on,.primary{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1;min-width:0;margin:0}
 .mood{flex:1;font-size:24px;padding:8px 0}
 .chip{font-size:14px;padding:7px 12px;margin:0 6px 6px 0}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;margin:0 6px 6px 0;background:var(--bg);color:var(--mu)}
+.pill.on{background:var(--acbg);color:var(--ac)}
 .err{font-size:13px;color:var(--er);margin:6px 0 0}
 .note{font-size:13px;color:var(--mu);margin:8px 0 0}
+.box{background:var(--acbg);color:var(--ac);border-radius:10px;padding:12px;margin-top:10px;font-size:15px;white-space:pre-wrap}
 ul{list-style:none;padding:0;margin:0 0 8px}
 li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}
-#lock{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9}
+.bars{display:flex;gap:6px;height:90px;align-items:flex-end}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:14px}
+.cal div{padding:6px 0;border-radius:8px;border:1px solid transparent;position:relative}
+.sw{width:34px;height:34px;border-radius:50%;padding:0;margin:0 8px 6px 0}
+.sw.on{outline:2px solid var(--tx);outline-offset:2px}
+.lg{font-size:22px;padding:6px 10px;margin:0 6px 6px 0}
+#lock,#blank{position:fixed;inset:0;background:var(--bg);display:none;z-index:9}
+#lock{flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}
 #lock input{width:160px;text-align:center;font-size:24px;letter-spacing:8px}
+#report{display:none}
+@media print{body{background:#fff;color:#000;padding:0}main>*:not(#report),#lock,#blank,#report button{display:none!important}#report{display:block!important;border:none}}
 </style>
 </head>
 <body>
-<div id="lock"><p style="margin:0">Enter PIN</p><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="pinErr"></p><button id="forgot" style="border:none;color:var(--mu);font-size:13px">Forgot PIN?</button></div>
+<div id="lock"><button id="bioBtn" class="primary" style="display:none;padding:14px 20px"></button><p style="margin:0">Enter PIN</p><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><p class="err" id="pinErr"></p><button id="forgot" style="border:none;color:var(--mu);font-size:13px">Forgot PIN?</button></div>
+<div id="blank"></div>
 <main>
-<h1>Daily</h1>
+<header><img id="logo" alt="" width="36" height="36" style="border-radius:9px"><h1 id="appName">Daily</h1><button id="hideBtn" style="font-size:14px;padding:6px 12px">Hide</button></header>
+
 <div class="card" id="intro"><p style="margin:0">One thing first: if you've been drinking heavily every day, talk to a doctor before stopping. Sudden withdrawal can be dangerous.</p><button id="introOk" style="margin-top:12px">Got it</button></div>
 
 <div class="card"><h2>Progress</h2>
-<div class="grid"><div class="m">Days on track<b id="days">0</b></div><div class="m">Saved<b id="money">€0</b></div><div class="m">Skipped<b id="skipped">0</b></div><div class="m">Check-ins<b id="checks">0</b></div></div>
-<label>Start date<input type="date" id="start"></label>
+<div class="box" id="cele" style="display:none;margin:0 0 12px"></div>
+<div class="grid"><div class="m">Current streak<b id="days">0</b></div><div class="m">Total days on track<b id="total">0</b></div><div class="m">Saved<b id="money">€0</b></div><div class="m">Skipped<b id="skipped">0</b></div></div>
+<span class="lbl">Milestones</span><div id="badges"></div><p class="note" id="nextMs" style="margin-top:2px"></p>
+<label>Current streak started<input type="date" id="start"></label>
 <div class="grid"><label>Daily spend (€)<input type="number" id="spend" min="0" inputmode="decimal"></label><label>Per day<input type="number" id="per" min="0" inputmode="numeric"></label></div>
-<button id="slip" style="margin-top:12px">Restart counter</button><p class="note" id="slipMsg"></p></div>
+<button id="slipBtn" style="margin-top:12px">I had a slip</button>
+<div id="slipForm" style="display:none;margin-top:10px">
+<p class="note" style="margin:0">Slips are a common part of recovery. Your total days are kept. A few words now can help next time.</p>
+<label>When<input type="date" id="sDate"></label>
+<label>What happened?<input id="sWhat" placeholder="Long day, friends offered one"></label>
+<label>What will you try next time?<input id="sNext" placeholder="Leave early and text Sam"></label>
+<div class="row" style="margin-top:12px"><button id="sSave" class="primary">Save and restart</button><button id="sCancel">Cancel</button></div>
+</div>
+<p class="note" id="slipMsg"></p>
+<details id="refl" style="display:none;margin-top:10px"><summary style="font-size:14px;color:var(--mu)">Past slips</summary><ul id="reflList" style="margin-top:6px"></ul></details>
+</div>
 
 <div class="card"><h2>Today</h2>
 <span class="lbl" style="margin-top:0">Mood</span>
@@ -56,13 +83,17 @@ li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding
 <span class="lbl">Urge strength: <span id="cv">0</span>/10</span>
 <input type="range" id="crave" min="0" max="10" step="1" value="0">
 <span class="lbl">Triggers</span>
-<div><button class="chip">Stress</button><button class="chip">Boredom</button><button class="chip">Social</button><button class="chip">Evening</button><button class="chip">Tired</button><button class="chip">Lonely</button><button class="chip">Celebrating</button><button class="chip">Anger</button></div>
-<input id="note" placeholder="What helped today?">
+<div id="chips"></div>
+<div class="box" id="planHint" style="display:none"></div>
+<input id="note" placeholder="What helped today?" style="margin-top:10px">
 <div class="row" style="margin-top:12px"><button id="saveBtn">Save check-in</button><span id="saved" style="font-size:13px;color:var(--ok)"></span></div></div>
 
 <div class="card"><h2>Urge right now?</h2>
 <div class="row" style="justify-content:space-between"><span id="timer" style="font-size:34px;font-weight:600;font-variant-numeric:tabular-nums">20:00</span><button id="tbtn">Start timer</button></div>
 <p class="note" id="tmsg">Most urges peak and fade within 15 to 30 minutes. Ride it out.</p>
+<div class="box" id="letterBox" style="display:none"></div>
+<div id="planWrap" style="display:none"><span class="lbl">Your plans</span><ul id="planShow"></ul></div>
+<p class="note" id="lastNext"></p>
 <span class="lbl">Your reasons</span>
 <ul id="reasons"></ul>
 <div class="row"><input id="rin" placeholder="Wake up clear-headed"><button id="radd" aria-label="Add reason">+</button></div>
@@ -70,69 +101,155 @@ li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding
 <span class="lbl">Support person</span>
 <div class="row"><input id="cname" placeholder="Name"><input id="cphone" type="tel" placeholder="Phone"></div>
 <p class="err" id="cErr"></p>
-<button id="call" style="margin-top:6px">Call</button></div>
+<button id="call" style="margin-top:6px">Call</button>
+<span class="lbl" style="margin-top:18px">Log this urge</span>
+<span class="note" style="display:block;margin:0 0 4px">Strength: <span id="uv">5</span>/10</span>
+<input type="range" id="ustr" min="0" max="10" step="1" value="5">
+<input id="udid" placeholder="What did you do?">
+<div class="row" style="margin-top:8px"><button id="uPass">It passed</button><button id="uGave">I gave in</button></div>
+<p class="note" id="uMsg"></p>
+</div>
 
-<div class="card"><h2>Last 7 days</h2>
-<div id="bars" style="display:flex;gap:6px;height:90px;align-items:flex-end"></div>
+<div class="card"><h2>Patterns</h2>
+<span class="lbl" style="margin-top:0">Urge strength at check-in, last 7 days</span>
+<div class="bars" id="bars"></div>
 <p class="note" id="sum"></p>
+<span class="lbl">Logged urges by day</span><div class="bars" id="dayBars"></div>
+<span class="lbl">Logged urges by time</span><div class="bars" id="timeBars"></div>
+<p class="note" id="urgeSum"></p>
 <button id="copy" style="margin-top:8px">Copy weekly summary</button><p class="note" id="copyMsg"></p></div>
 
-<div class="card"><h2>Privacy and backup</h2>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><button id="calPrev" aria-label="Previous month">‹</button><h2 id="calTitle" style="margin:0"></h2><button id="calNext" aria-label="Next month">›</button></div>
+<div class="cal" id="cal"></div>
+<p class="note">Shaded: on track · Red outline: slip · Dot: check-in</p></div>
+
+<div class="card"><h2>Plans and note</h2>
+<span class="lbl" style="margin-top:0">If-then plans</span>
+<select id="pTrig"></select>
+<input id="pThen" placeholder="Then I'll go for a walk and text Sam">
+<button id="pAdd" style="margin-top:8px">Save plan</button><p class="err" id="pErr"></p>
+<ul id="plans"></ul>
+<span class="lbl">Note to yourself for hard moments</span>
+<textarea id="letter" rows="4" placeholder="Write this on a good day. You'll see it when you start the urge timer."></textarea>
+<div class="row" style="margin-top:8px"><button id="lSave">Save note</button><span id="lMsg" style="font-size:13px;color:var(--ok)"></span></div></div>
+
+<div class="card"><h2>Settings and privacy</h2>
+<label style="margin-top:0">App name<input id="nameIn" maxlength="20"></label>
+<span class="lbl">Color</span><div id="swatches"></div>
+<span class="lbl">Logo</span><div id="logos"></div>
+<p class="note">To change the home screen icon, remove it and add it again. Copy your backup first.</p>
+<span class="lbl">Lock</span>
 <p class="note" id="pinState" style="margin:0"></p>
 <div class="row" style="margin-top:8px"><input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit PIN"><button id="pinBtn">Set PIN</button></div>
 <p class="err" id="pinSetErr"></p>
+<button id="bioToggle" style="display:none;margin-top:4px"></button>
+<p class="note" id="bioMsg"></p>
 <span class="lbl">Backup code</span>
 <textarea id="bk" rows="3"></textarea>
 <div class="row" style="margin-top:8px"><button id="exp">Show backup</button><button id="imp">Restore</button></div>
 <p class="err" id="bErr"></p>
-<button id="wipe" style="margin-top:8px;color:var(--er)">Erase everything</button></div>
+<div class="row" style="margin-top:12px;flex-wrap:wrap"><button id="repBtn">Printable summary</button><button id="wipe" style="color:var(--er)">Erase everything</button></div>
+</div>
+
+<div class="card" id="report"></div>
 </main>
 <script>
 const K='dly',$=id=>document.getElementById(id);
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
-const D={start:today(),spend:0,per:0,logs:{},reasons:[],cname:'',cphone:'',pin:'',intro:false};
-let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K))||{})}catch(e){S={...D}}
+const diff=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+const dayLabel=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const narrow=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'narrow'});
+const TR=['Stress','Boredom','Social','Evening','Tired','Lonely','Celebrating','Anger'];
+const MS=[[1,'1 day'],[3,'3 days'],[7,'1 week'],[14,'2 weeks'],[30,'1 month'],[60,'2 months'],[90,'3 months'],[180,'6 months'],[365,'1 year']];
+const TH={purple:['#534AB7','#EEEDFE','#AFA9EC','#26215C','#7F77DD'],teal:['#0F6E56','#E1F5EE','#5DCAA5','#04342C','#1D9E75'],blue:['#185FA5','#E6F1FB','#85B7EB','#042C53','#378ADD'],coral:['#993C1D','#FAECE7','#F0997B','#4A1B0C','#D85A30'],gray:['#5F5E5A','#F1EFE8','#B4B2A9','#2C2C2A','#888780']};
+const LOGOS=['🧘','🌿','🌊','🌅','🕊️'];
+const D={start:today(),first:today(),banked:0,best:0,celebrated:0,spend:0,per:0,logs:{},urges:[],slips:[],plans:{},letter:'',reasons:[],cname:'',cphone:'',pin:'',bio:'',intro:false,name:'Daily',color:'purple',logo:'🧘'};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(K))||{})}catch(e){S=Object.assign({},D)}
+const fix=()=>{if(S.first>S.start)S.first=S.start;if(!TH[S.color])S.color='purple'};fix();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const eur=new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR',maximumFractionDigits:0});
-let mood=0,trig=new Set(),arm=false,timer=null,left=1200,endAt=0;
-const days=()=>Math.max(0,Math.round((new Date(today()+'T12:00')-new Date(S.start+'T12:00'))/864e5));
+const BIO=/iPhone|iPad|Macintosh/.test(navigator.userAgent)?'Face ID':'fingerprint';
+const mq=matchMedia('(prefers-color-scheme: dark)');
+let mood=0,trig=new Set(),timer=null,left=1200,endAt=0,bioOK=false,bioBusy=false,lastDay=today(),calM=new Date();calM.setDate(1);
+const days=()=>Math.max(0,diff(S.start,today()));
+const total=()=>S.banked+days();
 const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 const last7=()=>{const o=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);o.push(iso(d))}return o};
-const dayLabel=d=>new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
-function render(){const d=days();$('days').textContent=d;$('money').textContent=eur.format(Math.round(d*S.spend));$('skipped').textContent=Math.round(d*S.per);$('checks').textContent=Object.keys(S.logs).length;$('intro').style.display=S.intro?'none':'block';$('pinState').textContent=S.pin?'PIN is on. The app locks whenever you leave it.':'Add a PIN to lock the app whenever you leave it.';$('pinBtn').textContent=S.pin?'Remove PIN':'Set PIN';$('newPin').style.display=S.pin?'none':'block';renderReasons();renderWeek()}
-function paint(){document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('on',+b.dataset.v===mood));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',trig.has(b.textContent)))}
-function sync(){$('start').value=S.start;$('start').max=today();$('spend').value=S.spend||'';$('per').value=S.per||'';$('cname').value=S.cname;$('cphone').value=S.cphone;const l=S.logs[today()];mood=l?l.mood:0;trig=new Set(l?l.trig:[]);$('crave').value=l?l.crave:0;$('cv').textContent=$('crave').value;$('note').value=l?l.note:'';paint()}
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+function vbars(el,vals,labs,mx){const top=mx||Math.max(1,...vals.map(v=>v||0));el.innerHTML='';vals.forEach((v,i)=>{const col=document.createElement('div'),bar=document.createElement('div'),lab=document.createElement('span');col.style.cssText='flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%';bar.style.cssText='width:100%;border-radius:4px 4px 0 0;height:'+(v!=null?Math.max(4,v/top*64):4)+'px;background:'+(v!=null?'var(--ac)':'var(--ln)');lab.style.cssText='font-size:11px;color:var(--mu)';lab.textContent=labs[i];col.append(bar,lab);el.append(col)})}
+function makeIcon(){try{const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');x.fillStyle=TH[S.color][4];x.fillRect(0,0,180,180);x.font='112px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(S.logo,90,100);const u=c.toDataURL('image/png');['apple-touch-icon','icon'].forEach(r=>{let l=document.querySelector('link[rel="'+r+'"]');if(!l){l=document.createElement('link');l.rel=r;document.head.appendChild(l)}l.href=u});$('logo').src=u}catch(e){}}
+function applyTheme(){const t=TH[S.color],dk=mq.matches,r=document.documentElement.style;r.setProperty('--ac',dk?t[2]:t[0]);r.setProperty('--acbg',dk?t[3]:t[1]);makeIcon()}
+function applyName(){$('appName').textContent=S.name;document.title=S.name;$('metaTitle').setAttribute('content',S.name)}
+$('chips').innerHTML=TR.map(t=>'<button class="chip">'+t+'</button>').join('');
+$('pTrig').innerHTML=TR.map(t=>'<option>'+t+'</option>').join('');
+$('swatches').innerHTML=Object.keys(TH).map(k=>'<button class="sw" data-c="'+k+'" aria-label="'+k+'" style="background:'+TH[k][4]+'"></button>').join('');
+$('logos').innerHTML=LOGOS.map(l=>'<button class="lg" data-l="'+l+'">'+l+'</button>').join('');
+function renderProgress(){const d=days();S.best=Math.max(S.best,d);$('days').textContent=d;$('total').textContent=total();$('money').textContent=eur.format(Math.round(total()*S.spend));$('skipped').textContent=Math.round(total()*S.per);$('badges').innerHTML=MS.map(([m,l])=>'<span class="pill'+(S.best>=m?' on':'')+'">'+l+'</span>').join('');const nx=MS.find(([m])=>m>d);$('nextMs').textContent=nx?(nx[0]-d)+' day'+(nx[0]-d===1?'':'s')+' to '+nx[1]:'Over a year. Remarkable.';const hit=MS.filter(([m])=>d>=m).pop();if(hit&&hit[0]>S.celebrated){S.celebrated=hit[0];save();$('cele').textContent='You reached '+hit[1]+'. That took real strength. Tap to close.';$('cele').style.display='block'}$('refl').style.display=S.slips.length?'block':'none';$('reflList').innerHTML=S.slips.slice().reverse().map(s=>'<li style="display:block"><b style="font-weight:600">'+fd(s.d)+'</b>'+(s.what?'<br>'+esc(s.what):'')+(s.next?'<br><span style="color:var(--mu)">Next time: '+esc(s.next)+'</span>':'')+'</li>').join('');const ls=S.slips[S.slips.length-1];$('lastNext').textContent=ls&&ls.next?'Last time you planned: '+ls.next:''}
+function renderSettings(){$('intro').style.display=S.intro?'none':'block';$('pinState').textContent=S.pin?'PIN is on. The app locks whenever you leave it.':'Add a PIN to lock the app whenever you leave it.';$('pinBtn').textContent=S.pin?'Remove PIN':'Set PIN';$('newPin').style.display=S.pin?'none':'block';const bt=$('bioToggle');bt.style.display=(S.pin&&bioOK)?'block':'none';bt.textContent=S.bio?'Turn off '+BIO:'Also unlock with '+BIO;document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',b.dataset.c===S.color));document.querySelectorAll('.lg').forEach(b=>b.classList.toggle('on',b.dataset.l===S.logo))}
+function renderPlanHint(){const ps=[...trig].filter(t=>S.plans[t]);$('planHint').style.display=ps.length?'block':'none';$('planHint').textContent=ps.map(t=>'Your plan for '+t.toLowerCase()+': '+S.plans[t]).join('\n')}
+function renderPlans(){const P=Object.entries(S.plans),ul=$('plans');ul.innerHTML='';P.forEach(([k,v])=>{const li=document.createElement('li'),s=document.createElement('span'),x=document.createElement('button');s.textContent=k+': '+v;x.textContent='×';x.setAttribute('aria-label','Remove plan');x.style.cssText='border:none;padding:4px 10px';x.onclick=()=>{delete S.plans[k];save();render()};li.append(s,x);ul.append(li)});$('planWrap').style.display=P.length?'block':'none';$('planShow').innerHTML=P.map(([k,v])=>'<li style="display:block">'+esc(k)+': '+esc(v)+'</li>').join('');renderPlanHint()}
+function renderReasons(){const ul=$('reasons');ul.innerHTML='';if(!S.reasons.length){ul.innerHTML='<li style="color:var(--mu);font-size:14px;border:none">Add the reasons that matter most to you.</li>';return}S.reasons.forEach((r,i)=>{const li=document.createElement('li'),s=document.createElement('span'),x=document.createElement('button');s.textContent=r;x.textContent='×';x.setAttribute('aria-label','Remove reason');x.style.cssText='border:none;padding:4px 10px';x.onclick=()=>{S.reasons.splice(i,1);save();renderReasons()};li.append(s,x);ul.append(li)})}
+function renderPatterns(){const ds=last7();vbars($('bars'),ds.map(d=>S.logs[d]?S.logs[d].crave:null),ds.map(narrow),10);const L=ds.filter(d=>S.logs[d]).map(d=>S.logs[d]);if(!L.length){$('sum').textContent='Check in each day to see your patterns here.'}else{const avg=k=>(L.reduce((a,l)=>a+l[k],0)/L.length).toFixed(1);const c={};L.forEach(l=>l.trig.forEach(t=>{c[t]=(c[t]||0)+1}));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];$('sum').textContent=L.length+' check-in'+(L.length>1?'s':'')+' · average urge '+avg('crave')+'/10 · average mood '+avg('mood')+'/5'+(top?' · top trigger: '+top[0].toLowerCase():'')}const U=S.urges,dc=[0,0,0,0,0,0,0],tc=[0,0,0,0];U.forEach(u=>{const dt=new Date(u.t),h=dt.getHours();dc[(dt.getDay()+6)%7]++;tc[h>=5&&h<12?0:h>=12&&h<17?1:h>=17&&h<22?2:3]++});vbars($('dayBars'),dc.map(v=>v||null),['M','T','W','T','F','S','S']);vbars($('timeBars'),tc.map(v=>v||null),['Morning','Afternoon','Evening','Night']);if(!U.length){$('urgeSum').textContent='Log urges in the section above to see your riskiest times.';return}const now=Date.now(),wk=6048e5,a=U.filter(u=>now-u.t<wk),b=U.filter(u=>now-u.t>=wk&&now-u.t<2*wk),av=x=>x.length?(x.reduce((s,u)=>s+u.s,0)/x.length).toFixed(1):null,pass=Math.round(U.filter(u=>u.ok).length/U.length*100);const DN=['Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays','Sundays'],TN=['mornings','afternoons','evenings','nights'];let t=U.length+' urge'+(U.length>1?'s':'')+' logged · '+pass+'% passed · riskiest: '+DN[dc.indexOf(Math.max(...dc))]+' and '+TN[tc.indexOf(Math.max(...tc))];if(av(a)&&av(b))t+=' · average strength '+av(a)+' this week vs '+av(b)+' last week';$('urgeSum').textContent=t}
+function renderCal(){const y=calM.getFullYear(),m=calM.getMonth(),t=today(),slipSet=new Set(S.slips.map(s=>s.d));$('calTitle').textContent=calM.toLocaleDateString('en-GB',{month:'long',year:'numeric'});let h=['M','T','W','T','F','S','S'].map(x=>'<span style="font-size:11px;color:var(--mu)">'+x+'</span>').join('');const off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate();for(let i=0;i<off;i++)h+='<span></span>';for(let i=1;i<=n;i++){const d=iso(new Date(y,m,i,12)),slip=slipSet.has(d),on=!slip&&d>=S.first&&d<=t;let st='';if(on)st+='background:var(--acbg);color:var(--ac);';if(slip)st+='border-color:var(--er);color:var(--er);';if(d===t)st+='font-weight:700;';h+='<div style="'+st+'">'+i+(S.logs[d]?'<span style="position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor"></span>':'')+'</div>'}$('cal').innerHTML=h}
+function render(){renderProgress();renderSettings();renderReasons();renderPlans();renderPatterns();renderCal()}
+function paint(){document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('on',+b.dataset.v===mood));document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',trig.has(b.textContent)));renderPlanHint()}
+function sync(){$('start').value=S.start;$('start').max=today();$('spend').value=S.spend||'';$('per').value=S.per||'';$('cname').value=S.cname;$('cphone').value=S.cphone;$('letter').value=S.letter;$('nameIn').value=S.name;const l=S.logs[today()];mood=l?l.mood:0;trig=new Set(l?l.trig:[]);$('crave').value=l?l.crave:0;$('cv').textContent=$('crave').value;$('note').value=l?l.note:'';paint()}
 $('introOk').onclick=()=>{S.intro=true;save();render()};
-$('start').onchange=e=>{if(e.target.value&&e.target.value<=today()){S.start=e.target.value;save();render()}};
+$('cele').onclick=()=>{$('cele').style.display='none'};
+$('start').onchange=e=>{const v=e.target.value;if(!v||v>today())return;S.start=v;if(!S.slips.length||v<S.first)S.first=v;save();render()};
 $('spend').oninput=e=>{S.spend=Math.max(0,+e.target.value||0);save();render()};
 $('per').oninput=e=>{S.per=Math.max(0,+e.target.value||0);save();render()};
-$('slip').onclick=()=>{if(!arm){arm=true;$('slip').textContent='Tap again to confirm';return}arm=false;S.start=today();save();$('slip').textContent='Restart counter';$('slipMsg').textContent='Counter restarted. Slips happen, and your check-ins are kept.';sync();render()};
+$('slipBtn').onclick=()=>{$('slipForm').style.display='block';$('sDate').value=today();$('sDate').max=today();$('sDate').min=S.start;$('slipMsg').textContent=''};
+$('sCancel').onclick=()=>{$('slipForm').style.display='none'};
+$('sSave').onclick=()=>{let d=$('sDate').value||today();if(d>today())d=today();if(d<S.start)d=S.start;S.banked+=Math.max(0,diff(S.start,d));S.start=d;S.slips.push({d,what:$('sWhat').value.trim(),next:$('sNext').value.trim()});S.celebrated=0;$('sWhat').value='';$('sNext').value='';$('slipForm').style.display='none';save();sync();render();$('slipMsg').textContent='Saved. You still have '+total()+' days on track in total.'};
 document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{mood=+b.dataset.v;$('moodErr').textContent='';paint()});
 document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const t=b.textContent;trig.has(t)?trig.delete(t):trig.add(t);paint()});
 $('crave').oninput=e=>{$('cv').textContent=e.target.value};
 $('saveBtn').onclick=()=>{if(!mood){$('moodErr').textContent='Pick a mood first';return}S.logs[today()]={mood,crave:+$('crave').value,trig:[...trig],note:$('note').value.trim()};save();$('saved').textContent='Saved for today';render()};
-function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));$('timer').textContent=fmt(left);if(left<=0){clearInterval(timer);timer=null;$('tbtn').textContent='Again';$('tmsg').textContent='20 minutes done. You rode out the peak of that urge.'}}
-$('tbtn').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('tbtn').textContent='Resume';return}if(left<=0)left=1200;endAt=Date.now()+left*1000;$('tmsg').textContent='Breathe slowly, have some water, move around. The urge will pass.';$('tbtn').textContent='Pause';timer=setInterval(tick,500);tick()};
-function renderReasons(){const ul=$('reasons');ul.innerHTML='';if(!S.reasons.length){ul.innerHTML='<li style="color:var(--mu);font-size:14px;border:none">Add the reasons that matter most to you.</li>';return}S.reasons.forEach((r,i)=>{const li=document.createElement('li'),s=document.createElement('span'),x=document.createElement('button');s.textContent=r;x.textContent='×';x.setAttribute('aria-label','Remove reason');x.style.cssText='border:none;padding:4px 10px';x.onclick=()=>{S.reasons.splice(i,1);save();renderReasons()};li.append(s,x);ul.append(li)})}
+function tick(){left=Math.max(0,Math.round((endAt-Date.now())/1000));$('timer').textContent=fmt(left);if(left<=0){clearInterval(timer);timer=null;$('tbtn').textContent='Again';$('tmsg').textContent='20 minutes done. You rode out the peak of that urge. Log it below.'}}
+$('tbtn').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('tbtn').textContent='Resume';return}if(left<=0)left=1200;endAt=Date.now()+left*1000;$('tmsg').textContent='Breathe slowly, have some water, move around. The urge will pass.';if(S.letter){$('letterBox').textContent='A note from you:\n'+S.letter;$('letterBox').style.display='block'}$('tbtn').textContent='Pause';timer=setInterval(tick,500);tick()};
 $('radd').onclick=()=>{const v=$('rin').value.trim();if(!v){$('rErr').textContent='Type a reason first';return}S.reasons.push(v);$('rin').value='';save();renderReasons()};
 $('rin').oninput=()=>{$('rErr').textContent=''};
 $('cname').oninput=e=>{S.cname=e.target.value;save()};
 $('cphone').oninput=e=>{S.cphone=e.target.value;$('cErr').textContent='';save()};
 $('call').onclick=()=>{const p=S.cphone.replace(/[^\d+]/g,'');if(p.length<6){$('cErr').textContent='Add a phone number first';return}location.href='tel:'+p};
-function renderWeek(){const b=$('bars');b.innerHTML='';const logs=[];last7().forEach(d=>{const l=S.logs[d];if(l)logs.push(l);const col=document.createElement('div'),bar=document.createElement('div'),lab=document.createElement('span');col.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%';bar.style.cssText='width:100%;border-radius:4px 4px 0 0;height:'+(l?Math.max(4,l.crave*7):4)+'px;background:'+(l?'var(--ac)':'var(--ln)');lab.style.cssText='font-size:11px;color:var(--mu)';lab.textContent=new Date(d+'T12:00').toLocaleDateString('en-GB',{weekday:'narrow'});col.append(bar,lab);b.append(col)});if(!logs.length){$('sum').textContent='Check in each day to see your patterns here.';return}const avg=k=>(logs.reduce((a,l)=>a+l[k],0)/logs.length).toFixed(1);const c={};logs.forEach(l=>l.trig.forEach(t=>{c[t]=(c[t]||0)+1}));const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];$('sum').textContent=logs.length+' check-in'+(logs.length>1?'s':'')+' · average urge '+avg('crave')+'/10 · average mood '+avg('mood')+'/5'+(top?' · top trigger: '+top[0].toLowerCase():'')}
-$('copy').onclick=()=>{const ds=last7().filter(d=>S.logs[d]);if(!ds.length){$('copyMsg').textContent='Save at least one check-in first';return}const t='Here is my week from my sobriety tracker ('+days()+' days alcohol-free). '+ds.map(d=>{const l=S.logs[d];return dayLabel(d)+': mood '+l.mood+'/5, craving '+l.crave+'/10'+(l.trig.length?', triggers: '+l.trig.join(', '):'')+(l.note?', note: "'+l.note+'"':'')}).join('; ')+'. Can you help me spot patterns and plan for my toughest moments?';const ok=()=>{$('copyMsg').textContent='Copied. Paste it into a chat with Claude.'};const fb=()=>{$('bk').value=t;$('bk').select();$('copyMsg').textContent='Copy the text from the backup box below.'};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};
-$('pinBtn').onclick=()=>{if(S.pin){S.pin='';save();render();return}const v=$('newPin').value;if(!/^\d{4}$/.test(v)){$('pinSetErr').textContent='Enter 4 digits';return}S.pin=v;$('newPin').value='';$('pinSetErr').textContent='';save();render()};
+$('ustr').oninput=e=>{$('uv').textContent=e.target.value};
+function logUrge(ok){S.urges.push({t:Date.now(),s:+$('ustr').value,did:$('udid').value.trim(),ok});$('udid').value='';save();render();$('uMsg').textContent=ok?'Logged. Well done riding it out.':'Logged. Be kind to yourself. If you drank, you can record it with "I had a slip" under Progress.'}
+$('uPass').onclick=()=>logUrge(true);
+$('uGave').onclick=()=>logUrge(false);
+$('copy').onclick=()=>{const ds=last7().filter(d=>S.logs[d]),wk=S.urges.filter(u=>Date.now()-u.t<6048e5);if(!ds.length&&!wk.length){$('copyMsg').textContent='Save a check-in or log an urge first';return}let t='Here is my week from my sobriety tracker ('+days()+' days alcohol-free, '+total()+' in total). ';if(ds.length)t+='Check-ins: '+ds.map(d=>{const l=S.logs[d];return dayLabel(d)+': mood '+l.mood+'/5, craving '+l.crave+'/10'+(l.trig.length?', triggers: '+l.trig.join(', '):'')+(l.note?', note: "'+l.note+'"':'')}).join('; ')+'. ';if(wk.length)t+='Urges this week: '+wk.length+', '+wk.filter(u=>u.ok).length+' passed, average strength '+(wk.reduce((s,u)=>s+u.s,0)/wk.length).toFixed(1)+'/10. ';t+='Can you help me spot patterns and plan for my toughest moments?';const ok=()=>{$('copyMsg').textContent='Copied. Paste it into a chat with Claude.'},fb=()=>{$('bk').value=t;$('bk').select();$('copyMsg').textContent='Copy the text from the backup box in settings.'};navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};
+$('calPrev').onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};
+$('calNext').onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+$('pAdd').onclick=()=>{const v=$('pThen').value.trim();if(!v){$('pErr').textContent='Write what you will do first';return}S.plans[$('pTrig').value]=v;$('pThen').value='';$('pErr').textContent='';save();render()};
+$('pThen').oninput=()=>{$('pErr').textContent=''};
+$('lSave').onclick=()=>{S.letter=$('letter').value.trim();save();$('lMsg').textContent='Saved'};
+$('nameIn').oninput=e=>{S.name=e.target.value.trim()||'Daily';save();applyName()};
+document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{S.color=b.dataset.c;save();applyTheme();renderSettings()});
+document.querySelectorAll('.lg').forEach(b=>b.onclick=()=>{S.logo=b.dataset.l;save();makeIcon();renderSettings()});
+$('hideBtn').onclick=()=>{if(S.pin)lock();else $('blank').style.display='block'};
+$('blank').onclick=()=>{$('blank').style.display='none'};
+$('pinBtn').onclick=()=>{if(S.pin){S.pin='';S.bio='';save();render();return}const v=$('newPin').value;if(!/^\d{4}$/.test(v)){$('pinSetErr').textContent='Enter 4 digits';return}S.pin=v;$('newPin').value='';$('pinSetErr').textContent='';save();render()};
 $('newPin').oninput=()=>{$('pinSetErr').textContent=''};
-function lock(){if(S.pin){$('lock').style.display='flex';$('pinIn').value='';$('pinErr').textContent=''}}
-$('pinIn').oninput=e=>{const v=e.target.value;$('pinErr').textContent='';if(v.length===4){if(v===S.pin){$('lock').style.display='none'}else{$('pinErr').textContent='Wrong PIN';e.target.value=''}}};
+async function enableBio(){$('bioMsg').textContent='';try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Daily'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Daily',displayName:'Daily'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000}});S.bio=b64(c.rawId);save();render();$('bioMsg').textContent=BIO+' is on.'}catch(e){$('bioMsg').textContent="Couldn't turn on "+BIO+". Check it's set up in your phone's settings."}}
+$('bioToggle').onclick=()=>{if(S.bio){S.bio='';save();render();$('bioMsg').textContent=BIO+' is off.'}else enableBio()};
+async function bioUnlock(quiet){if(!S.bio||bioBusy)return;bioBusy=true;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(S.bio)}],userVerification:'required',timeout:60000}});$('lock').style.display='none';$('pinIn').blur()}catch(e){if(!quiet)$('pinErr').textContent=BIO+" didn't work. Use your PIN."}bioBusy=false}
+$('bioBtn').onclick=()=>bioUnlock(false);
+function lock(){if(S.pin){$('lock').style.display='flex';$('pinIn').value='';$('pinErr').textContent='';$('bioBtn').textContent='Unlock with '+BIO;$('bioBtn').style.display=S.bio?'block':'none'}}
+$('pinIn').oninput=e=>{const v=e.target.value;$('pinErr').textContent='';if(v.length===4){if(v===S.pin){$('lock').style.display='none';e.target.blur()}else{$('pinErr').textContent='Wrong PIN';e.target.value=''}}};
 $('forgot').onclick=()=>{if(confirm('This erases all your data and removes the PIN. Continue?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}};
 $('wipe').onclick=()=>{if(confirm('Erase all your data from this phone?')){try{localStorage.removeItem(K)}catch(e){}location.reload()}};
 $('exp').onclick=()=>{$('bk').value=JSON.stringify(S);$('bk').select();$('bErr').textContent=''};
-$('imp').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.start!=='string'||typeof o.logs!=='object')throw 0;S=Object.assign({},D,o);if(S.start>today())S.start=today();save();sync();render();$('bErr').style.color='var(--ok)';$('bErr').textContent='Restored'}catch(e){$('bErr').style.color='var(--er)';$('bErr').textContent="That code doesn't look right. Paste the full backup and try again."}};
+$('imp').onclick=()=>{try{const o=JSON.parse($('bk').value);if(!o||typeof o.start!=='string'||typeof o.logs!=='object')throw 0;S=Object.assign({},D,o);fix();if(S.start>today())S.start=today();save();applyTheme();applyName();sync();render();$('bErr').style.color='var(--ok)';$('bErr').textContent='Restored'}catch(e){$('bErr').style.color='var(--er)';$('bErr').textContent="That code doesn't look right. Paste the full backup and try again."}};
 $('bk').oninput=()=>{$('bErr').textContent=''};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)lock();else{sync();render()}});
-sync();render();lock();
+$('repBtn').onclick=()=>{const t=today(),since=Date.now()-30*864e5,L=Object.entries(S.logs).filter(([d])=>diff(d,t)<30).map(([,l])=>l),U=S.urges.filter(u=>u.t>since),av=(a,k)=>a.length?(a.reduce((s,x)=>s+x[k],0)/a.length).toFixed(1):'–',c={};L.forEach(l=>l.trig.forEach(x=>{c[x]=(c[x]||0)+1}));const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')||'–',row=(k,v)=>'<tr><td style="padding:4px 12px 4px 0;color:var(--mu)">'+k+'</td><td>'+v+'</td></tr>';let h='<h2>Alcohol-free progress summary</h2><p class="note" style="margin:0 0 10px">Created '+fd(t)+'</p><table style="font-size:14px;border-collapse:collapse">'+row('Tracking since',fd(S.first))+row('Current streak',days()+' days')+row('Total alcohol-free days',total())+row('Longest streak',S.best+' days')+row('Slips recorded',S.slips.length)+'</table><h2 style="margin-top:16px">Last 30 days</h2><table style="font-size:14px;border-collapse:collapse">'+row('Check-ins',L.length)+row('Average mood',av(L,'mood')+' / 5')+row('Average craving',av(L,'crave')+' / 10')+row('Top triggers',top)+row('Urges logged',U.length)+row('Urges that passed',U.length?Math.round(U.filter(u=>u.ok).length/U.length*100)+'%':'–')+row('Average urge strength',av(U,'s')+' / 10')+'</table>';const P=Object.entries(S.plans);if(P.length)h+='<h2 style="margin-top:16px">If-then plans</h2><ul>'+P.map(([k,v])=>'<li style="display:block">'+esc(k)+': '+esc(v)+'</li>').join('')+'</ul>';if(S.slips.length)h+='<h2 style="margin-top:16px">Slip reflections</h2><ul>'+S.slips.map(s=>'<li style="display:block">'+fd(s.d)+(s.what?': '+esc(s.what):'')+(s.next?' · Next time: '+esc(s.next):'')+'</li>').join('')+'</ul>';h+='<div class="row" style="margin-top:12px"><button id="repPrint" class="primary">Print or save as PDF</button><button id="repClose">Close</button></div>';$('report').innerHTML=h;$('report').style.display='block';$('repPrint').onclick=()=>window.print();$('repClose').onclick=()=>{$('report').style.display='none'};$('report').scrollIntoView({behavior:'smooth'})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){lock();return}if(today()!==lastDay){lastDay=today();sync()}render();if($('lock').style.display==='flex')bioUnlock(true)});
+if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(mq.addListener)mq.addListener(applyTheme);
+applyTheme();applyName();sync();render();lock();
+(async()=>{try{bioOK=!!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){bioOK=false}render();if($('lock').style.display==='flex')bioUnlock(true)})();
 </script>
 </body>
 </html>
